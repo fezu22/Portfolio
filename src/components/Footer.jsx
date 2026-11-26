@@ -1,26 +1,35 @@
-const socials = [
-  { label: 'GitHub',   href: 'https://github.com/fezu22' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/faraz-khan-3358a8327' },
-  { label: 'Email',    href: 'mailto:faraz@email.com' },
-]
+import { profile, socials } from '../data/profile'
 
 export default function Footer() {
   return (
-    <footer className="bg-[#1A1010] text-white/60 px-[6%] py-8 flex flex-col md:flex-row justify-between items-center gap-4 flex-wrap">
-      <span className="font-playfair text-2xl font-black gradient-text">MFK.</span>
-      
-      <div className="flex gap-3">
-        {socials.map((s) => (
-          <a
-            key={s.label}
-            href={s.href}
-            target={s.label !== 'Email' ? '_blank' : undefined}
-            rel={s.label !== 'Email' ? 'noopener noreferrer' : undefined}
-            className="text-white/50 text-xs font-semibold tracking-widest uppercase px-3 py-1.5 border border-white/15 rounded-full no-underline transition-all duration-300 hover:text-[#FFE88A] hover:border-[#D4A017]"
-          >
-            {s.label}
-          </a>
-        ))}
+    <footer className="page-x bg-ink py-10 text-muted-dark">
+      <div className="mx-auto flex max-w-page flex-col items-center justify-between gap-6 md:flex-row">
+        <div className="flex items-center gap-3">
+          <span className="grid h-8 w-8 place-items-center rounded-md bg-marker font-display text-sm font-bold text-ink" aria-hidden="true">
+            F
+          </span>
+          <span className="text-sm">
+            © {new Date().getFullYear()} {profile.name}
+          </span>
+        </div>
+
+        <ul className="flex list-none flex-wrap justify-center gap-x-6 gap-y-2">
+          {socials.map((s) => {
+            const external = s.label !== 'Email'
+            return (
+              <li key={s.label}>
+                <a
+                  href={s.href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className="font-mono text-xs uppercase tracking-[0.14em] text-muted-dark no-underline transition-colors hover:text-paper"
+                >
+                  {s.label}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
       </div>
     </footer>
   )

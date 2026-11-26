@@ -1,142 +1,219 @@
-import React from 'react';
+import { useRef } from 'react'
+import { domains, hero } from '../data/content'
+import { profile } from '../data/profile'
+import { asset } from '../lib/asset'
+import {
+  Draggable,
+  INTRO_SECONDS,
+  SplitText,
+  gsap,
+  introPlays,
+  magnetic,
+  useGsap,
+  velocityMarquee,
+} from '../lib/motion'
+
+function Receipt() {
+  const rows = [
+    ...hero.stats.map((s) => ({ label: s.label, value: s.value, suffix: s.suffix, count: true })),
+    { label: 'Based in', value: profile.location },
+    { label: 'Status', value: 'Available' },
+  ]
+  return (
+    <div
+      data-hero="receipt"
+      data-cursor-grow
+      className="relative w-full max-w-[300px] cursor-grab rounded-xl bg-card p-5 font-mono text-[13px] text-ink shadow-[0_24px_60px_-20px_rgba(17,19,24,0.35)] ring-1 ring-ink/10 active:cursor-grabbing"
+    >
+      <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-muted">
+        <span>Profile</span>
+        <span>{profile.initials}</span>
+      </div>
+      <div className="mb-3 border-t border-dashed border-ink/25" />
+      <dl className="space-y-2">
+        {rows.map((r) => (
+          <div key={r.label} className="flex items-baseline gap-2">
+            <dt className="text-muted">{r.label}</dt>
+            <span className="flex-1 translate-y-[-3px] border-b border-dotted border-ink/25" aria-hidden="true" />
+            <dd className="font-medium">
+              {r.count ? (
+                <>
+                  <span data-count={r.value}>{r.value}</span>
+                  {r.suffix}
+                </>
+              ) : (
+                r.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-3 border-t border-dashed border-ink/25 pt-3 text-center text-[11px] uppercase tracking-[0.14em] text-muted">
+        Drag me
+      </div>
+    </div>
+  )
+}
 
 export default function Hero() {
-  return (
-    <section
-      id="home"
-      className="min-h-screen grid grid-cols-1 md:grid-cols-2 items-center px-[6%] pt-32 pb-16 gap-12 relative overflow-hidden bg-[#0C0507]"
-    >
-      {/* BG Blobs */}
-      <div className="absolute bottom-[-100px] left-[-100px] w-[400px] h-[400px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(192,21,42,0.07) 0%, transparent 70%)' }}
-      />
+  const scope = useRef(null)
 
-      {/* LEFT — Text */}
-      <div className="z-10 text-center md:text-left">
-        {/* Badge */}
-        <div
-          className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-6 text-xs font-bold tracking-widest uppercase text-[#D4A017] border border-[#D4A017]/30"
-          style={{ background: 'linear-gradient(135deg, rgba(192,21,42,0.08), rgba(212,160,23,0.12))' }}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C0152A] pulse-dot" />
-          Available for Work
+  useGsap(scope, (reduced) => {
+    const q = gsap.utils.selector(scope)
+
+    // Text, numbers and the highlighter are rendered in their final state already,
+    // so reduced motion simply leaves everything as the markup has it.
+    if (reduced) return
+
+    const counters = q('[data-count]').map((el) => {
+      const state = { v: 0 }
+      el.textContent = '0'
+      return { el, target: Number(el.dataset.count), state }
+    })
+
+    // Masked character reveal for the headline, word reveal for the rest
+    const title = SplitText.create(q('[data-hero="title"]'), { type: 'chars,words', mask: 'chars' })
+    const tagline = SplitText.create(q('[data-hero="tagline"]'), { type: 'words', mask: 'words' })
+
+    const tl = gsap.timeline({ delay: introPlays ? INTRO_SECONDS * 0.75 : 0.15 })
+
+    tl.from('[data-hero="badge"]', { yPercent: 60, autoAlpha: 0, duration: 0.7, stagger: 0.08 })
+      .from(title.chars, { yPercent: 120, autoAlpha: 0, duration: 0.8, stagger: { each: 0.012, from: 'start' } }, '-=0.35')
+      .fromTo('[data-hero="title"] .marker', { '--marker': 0 }, { '--marker': 1, duration: 0.7, ease: 'power2.inOut' }, '-=0.5')
+      .from(tagline.words, { yPercent: 80, autoAlpha: 0, duration: 0.6, stagger: 0.015 }, '-=0.6')
+      .from('[data-hero="cta"] > *', { y: 24, autoAlpha: 0, scale: 0.94, duration: 0.6, stagger: 0.1 }, '-=0.45')
+      .from('[data-hero="photo"]', { yPercent: 12, autoAlpha: 0, scale: 0.92, rotate: -3, duration: 1.2 }, 0.1)
+      .from('[data-hero="grid"]', { autoAlpha: 0, duration: 1.2 }, '<')
+      .from('[data-hero="receipt"]', { y: 60, autoAlpha: 0, rotate: -8, duration: 0.9, ease: 'back.out(1.4)' }, '-=0.7')
+
+    counters.forEach(({ el, target, state }) => {
+      tl.to(state, {
+        v: target,
+        duration: 1.5,
+        ease: 'power2.out',
+        onUpdate: () => { el.textContent = Math.round(state.v) },
+      }, '-=0.6')
+    })
+
+    // Background tabs pause requestAnimationFrame; never leave the hero half-hidden
+    const failsafe = setTimeout(() => tl.progress(1), (INTRO_SECONDS + 5) * 1000)
+
+    // Idle float on the photo, and a drag-anywhere receipt with inertia
+    gsap.to('[data-hero="photo"]', { y: -14, duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 2 })
+    Draggable.create(q('[data-hero="receipt"]'), {
+      type: 'x,y',
+      bounds: scope.current,
+      inertia: true,
+      edgeResistance: 0.7,
+      onPress() { gsap.to(this.target, { scale: 1.04, rotate: 1.5, duration: 0.25 }) },
+      onRelease() { gsap.to(this.target, { scale: 1, rotate: 0, duration: 0.4 }) },
+    })
+
+    q('[data-magnetic]').forEach((el) => magnetic(el))
+    velocityMarquee(q('[data-ticker]')[0], { speed: 42 })
+
+    // Hero drifts away as the next section arrives
+    gsap.to('[data-hero="text"]', {
+      yPercent: -14,
+      autoAlpha: 0.15,
+      ease: 'none',
+      scrollTrigger: { trigger: scope.current, start: 'top top', end: 'bottom 40%', scrub: 0.6 },
+    })
+
+    return () => {
+      clearTimeout(failsafe)
+      // gsap's revert restores styles but not text, so put the real numbers back
+      counters.forEach(({ el, target }) => { el.textContent = target })
+    }
+  })
+
+  const { before, mark, after } = hero.headline
+
+  return (
+    <section id="home" ref={scope} className="relative overflow-hidden bg-paper pt-28 md:pt-36">
+      <div className="ruled pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true" />
+
+      <div className="page-x relative mx-auto grid max-w-page items-center gap-14 pb-20 md:grid-cols-12 md:gap-10 md:pb-28">
+        <div className="md:col-span-7" data-hero="text">
+          <p data-hero="badge" className="eyebrow mb-6 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-card px-3 py-1.5 text-ink">
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cobalt opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-cobalt" />
+            </span>
+            {hero.badge}
+          </p>
+
+          <p data-hero="badge" className="mb-4 font-mono text-sm text-muted">
+            {profile.name} — {profile.role}
+          </p>
+
+          <h1
+            data-hero="title"
+            className="mb-7 font-display font-bold leading-[1.02] tracking-[-0.035em] text-ink text-[clamp(2.4rem,6.2vw,5rem)]"
+          >
+            {before}
+            <span className="marker">{mark}</span>
+            {after}
+          </h1>
+
+          <p data-hero="tagline" className="mb-10 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
+            {hero.tagline}
+          </p>
+
+          <div data-hero="cta" className="flex flex-wrap gap-3">
+            <a href="#projects" data-magnetic className="btn-primary">
+              See my work <span aria-hidden="true">→</span>
+            </a>
+            <a href="#contact" data-magnetic className="btn-ghost">Start a project</a>
+          </div>
         </div>
 
-        {/* Name */}
-        <h1 className="font-playfair font-black leading-none tracking-tight mb-4"
-          style={{ fontSize: 'clamp(3.5rem, 7vw, 6.5rem)' }}>
-          Hello, I'm
-          <span className="block gradient-text" style={{ filter: 'drop-shadow(0 2px 8px rgba(212,160,23,0.3))' }}>
-            Faraz
-          </span>
-        </h1>
-
-        {/* Tagline */}
-        <p className="text-xl text-[white] font-light leading-relaxed mb-10 max-w-md mx-auto md:mx-0">
-          A <span className="text-[#C0152A] font-medium not-italic">passionate App&Web Developer</span> who
-          crafts clean, elegant code and turns ideas into powerful digital experiences.
-        </p>
-
-        {/* CTA */}
-        <div className="flex gap-4 justify-center md:justify-start flex-wrap">
-          <a
-            href="#projects"
-            className="btn-shimmer relative overflow-hidden inline-flex items-center gap-2 px-8 py-3.5 text-white text-sm font-semibold rounded no-underline transition-all duration-300 hover:-translate-y-0.5"
-            style={{
-              background: 'linear-gradient(135deg, #C0152A, #8B0F1E)',
-              boxShadow: '0 4px 20px rgba(192,21,42,0.3)',
-            }}
-          >
-            View My Work ↓
-          </a>
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-2 px-8 py-3.5 text-[#D4A017] text-sm font-semibold rounded border-2 border-[#D4A017] no-underline transition-all duration-300 hover:bg-[#D4A017] hover:text-white hover:-translate-y-0.5"
-          >
-            Get In Touch
-          </a>
+        {/* Photo on a cobalt card, receipt overlapping on wide screens */}
+        <div className="md:col-span-5">
+          <div className="relative mx-auto w-full max-w-[420px]">
+            <div data-hero="photo" className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-cobalt" data-speed="0.92">
+              <div
+                data-hero="grid"
+                className="absolute inset-0 opacity-30"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.18) 1px, transparent 1px)',
+                  backgroundSize: '32px 32px',
+                }}
+                aria-hidden="true"
+              />
+              <img
+                src={asset('profile.png')}
+                alt={`Portrait of ${profile.name}`}
+                width="420"
+                height="525"
+                fetchpriority="high"
+                className="absolute inset-x-0 bottom-0 h-[92%] w-full object-contain object-bottom"
+              />
+            </div>
+            <div className="mt-5 flex justify-center md:absolute md:-bottom-10 md:-left-16 md:mt-0 md:block">
+              <Receipt />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* RIGHT — Photo */}
-      <div className="z-10 flex justify-center items-end order-first md:order-last">
-        <div className="relative" style={{ width: '360px', height: '460px' }}>
-          
-          {/* GLOWING RING SYSTEM */}
-          
-          {/* Layer 1: Far Ambient Glow */}
-          <div
-            className="absolute inset-[-25px] glowing-ring-halo-far z-0"
-            style={{
-              borderRadius: '50%',
-              background: 'radial-gradient(ellipse at 40% 35%, rgba(192,21,42,0.35) 0%, rgba(212,160,23,0.15) 50%, transparent 100%)',
-            }}
-          />
-          
-          {/* Layer 2: Mid Ambient Glow */}
-          <div
-            className="absolute inset-[-18px] glowing-ring-halo-mid z-0"
-            style={{
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(255,182,193,0.65) 0%, rgba(212,160,23,0.35) 60%, transparent 85%)',
-            }}
-          />
-
-          {/* Layer 3: Inner Glow */}
-          <div
-            className="absolute inset-[-12px] glowing-ring-inner z-0"
-            style={{
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(192,21,42,0.85) 0%, rgba(212,160,23,0.55) 50%, transparent 80%)',
-            }}
-          />
-
-          {/* Layer 4: Main Morphing Ring */}
-          <div
-            className="absolute inset-[-10px] glowing-morph-ring z-0"
-            style={{
-              borderRadius: '50%',
-              background: 'conic-gradient(from 45deg, #C0152A 0%, #D4A017 20%, #FFB6C1 40%, #FFE88A 50%, #FFB6C1 60%, #D4A017 80%, #C0152A 100%)',
-              boxShadow: `
-                0 0 40px -6px rgba(192, 21, 42, 1),
-                0 0 65px -2px rgba(212, 160, 23, 0.85),
-                0 0 90px 4px rgba(255, 182, 193, 0.65),
-                0 0 130px 12px rgba(212, 160, 23, 0.45),
-                0 0 180px 20px rgba(192, 21, 42, 0.25),
-                inset 0 0 25px 0px rgba(212, 160, 23, 0.6),
-                inset 0 0 18px -6px rgba(255, 255, 255, 0.5)
-              `,
-            }}
-          />
-
-          {/* Layer 5: Rotating Light Sweep */}
-          <div
-            className="absolute inset-[-10px] glowing-ring-light-sweep z-0"
-            style={{
-              borderRadius: '50%',
-              background: 'conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0.9) 90deg, rgba(255,255,255,0.5) 180deg, rgba(255,255,255,0) 360deg)',
-              filter: 'blur(3px)',
-            }}
-          />
-          
-          {/* Profile Image - FIXED */}
-          <img
-            src="/profile.png"
-            alt="Faraz"
-            className="relative z-10 w-full h-full object-cover object-top rounded-full"
-            style={{ filter: 'contrast(1.05) brightness(1.02)' }}
-          />
-
-          {/* Floating stat cards */}
-          <div className="float-anim absolute bottom-10 -left-14 bg-white rounded-xl px-4 py-3 shadow-xl z-20 border-l-4 border-[#C0152A] hidden md:block">
-            <span className="block font-playfair text-xl font-bold text-[#C0152A]">2+</span>
-            <span className="text-xs font-semibold text-[#1A1010]">Years Experience</span>
-          </div>
-          <div className="float-anim-delay absolute top-14 -right-10 bg-white rounded-xl px-4 py-3 shadow-xl z-20 border-l-4 border-[#D4A017] hidden md:block">
-            <span className="block font-playfair text-xl font-bold text-[#D4A017]">10+</span>
-            <span className="text-xs font-semibold text-[#1A1010]">Projects Done</span>
-          </div>
-        </div>
+      {/* Domain ticker */}
+      <div className="relative overflow-hidden border-y border-ink bg-ink py-4 text-paper">
+        <ul data-ticker className="ticker-track flex w-max list-none" aria-label="What I build">
+          {[0, 1].map((copy) =>
+            domains.map((d) => (
+              <li
+                key={`${copy}-${d}`}
+                aria-hidden={copy === 1 ? 'true' : undefined}
+                className="flex items-center gap-6 pr-6 font-display text-lg font-medium md:text-xl"
+              >
+                {d}
+                <span className="text-marker" aria-hidden="true">✦</span>
+              </li>
+            )),
+          )}
+        </ul>
       </div>
     </section>
   )

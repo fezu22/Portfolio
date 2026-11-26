@@ -1,73 +1,54 @@
-# Faraz — Portfolio
+# Muhammad Faraz Khalil — Portfolio
 
-A modern, elegant software developer portfolio built with **React + Vite + Tailwind CSS**.
+Vite + React 18 + Tailwind CSS, animated with GSAP, deployed to GitHub Pages.
 
-## 🎨 Design
-- **Theme**: Light & Minimal with Red + Shiny Gold + Soft Pink accents
-- **Fonts**: Playfair Display (headings) + DM Sans (body)
-- **Features**: Morphing photo border, scroll reveal animations, floating stat cards, shimmer buttons
+Live: https://fezu22.github.io/Portfolio/
 
-## 📁 Project Structure
-```
-faraz-portfolio/
-├── public/
-│   └── profile.png          ← Your profile photo
-├── src/
-│   ├── components/
-│   │   ├── Navbar.jsx
-│   │   ├── Hero.jsx
-│   │   ├── About.jsx
-│   │   ├── Projects.jsx
-│   │   ├── Skills.jsx
-│   │   ├── Contact.jsx
-│   │   └── Footer.jsx
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-├── index.html
-├── package.json
-├── vite.config.js
-├── tailwind.config.js
-└── postcss.config.js
-```
+## Design
 
-## 🚀 Getting Started
+"Ledger" theme: warm paper (`#F5F2EB`), ink (`#111318`), one cobalt accent (`#2B4BEE`)
+and a highlighter yellow (`#FFD23F`). Space Grotesk for headings, Inter for body,
+JetBrains Mono for labels and numbers. Colour tokens live in `tailwind.config.js`;
+every text/background pair used passes WCAG AA.
 
-### 1. Install dependencies
+## Develop
+
 ```bash
 npm install
-```
-
-### 2. Start development server
-```bash
 npm run dev
 ```
 
-### 3. Open in browser
-```
-http://localhost:5173
-```
+## Deploy
 
-## ✏️ Customizing Your Data
-
-### Personal Info
-Edit `src/components/Hero.jsx` and `src/components/About.jsx` to update your name, tagline, and bio.
-
-### Projects
-Edit `src/components/Projects.jsx` — update the `featuredProject` and `gridProjects` arrays with your real projects.
-
-### Skills
-Edit `src/components/Skills.jsx` — update the `skills` array with your actual tech stack.
-
-### Contact Links
-Edit `src/components/Contact.jsx` and `src/components/Footer.jsx` with your real email, GitHub, and LinkedIn.
-
-### Profile Photo
-Replace `public/profile.png` with your own photo (keep the same filename, or update the import in `Hero.jsx` and `About.jsx`).
-
-## 🏗️ Build for Production
 ```bash
-npm run build
+npm run deploy
 ```
 
-The output will be in the `dist/` folder — ready to deploy to Vercel, Netlify, or any static host.
+Builds to `dist/` and pushes it to the `gh-pages` branch. `base` in `vite.config.js` is `/Portfolio/` to match the repo name.
+
+## Editing content
+
+All copy lives in `src/data/` — you should not need to touch JSX to change text.
+
+| File | What it holds |
+| --- | --- |
+| `src/data/profile.js` | Name, email, social links, headline numbers |
+| `src/data/content.js` | Hero, About and Contact copy |
+| `src/data/projects.js` | Project cards (order, text, stack, image, links) |
+| `src/data/skills.js` | Skill groups and the constellation layout |
+
+### Project images
+
+Put screenshots in `public/projects/` using the filename set in `projects.js`
+(e.g. `textile-wholesale.png`). Until a file exists, the card shows a neutral
+"Screenshot coming soon" placeholder.
+
+### Project links
+
+Set `live` / `code` to a real URL to show the button. Leave them `null` to hide it.
+
+## Motion
+
+GSAP + ScrollTrigger handle the hero entrance, stat counters and scroll reveals
+(`src/lib/motion.js`). Everything is skipped under `prefers-reduced-motion: reduce`
+and reverted on unmount.

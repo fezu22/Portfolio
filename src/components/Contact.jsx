@@ -1,142 +1,134 @@
-// src/components/Contact.jsx
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { contact } from '../data/content'
+import { links, profile, socials } from '../data/profile'
+import { gsap, magnetic, revealOnScroll, splitReveal, useGsap } from '../lib/motion'
 
-const contacts = [
-  { 
-    icon: '✉️', 
-    title: 'Email', 
-    value: 'faraz@email.com', 
-    href: 'mailto:faraz@email.com',
-    desc: 'Best way to reach me'
-  },
-  { 
-    icon: '🐙', 
-    title: 'GitHub', 
-    value: 'github.com/fezu22', 
-    href: 'https://github.com/fezu22',
-    desc: 'My code & projects'
-  },
-  { 
-    icon: '💼', 
-    title: 'LinkedIn', 
-    value: 'linkedin.com/in/faraz', 
-    href: 'https://www.linkedin.com/in/faraz-khan-3358a8327',
-    desc: 'Professional profile'
-  },
-]
-
+// Text on cobalt stays pure white: anything dimmer drops below 4.5:1.
 export default function Contact() {
-  const sectionRef = useRef(null)
+  const scope = useRef(null)
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll('.reveal').forEach((el, i) => {
-              setTimeout(() => el.classList.add('visible'), i * 100)
-            })
-          }
-        })
-      },
-      { threshold: 0.15 }
-    )
+  useGsap(scope, (reduced) => {
+    if (reduced) return
+    const q = gsap.utils.selector(scope)
 
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+    revealOnScroll(q('[data-reveal]'), scope.current, { y: 24 })
+    splitReveal(q('#contact-title')[0], { type: 'chars', stagger: 0.018, duration: 0.8 })
+
+    // Underline draws itself when the address arrives
+    gsap.from(q('[data-underline]'), {
+      drawSVG: '0%',
+      duration: 1,
+      scrollTrigger: { trigger: q('[data-email]')[0], start: 'top 85%', once: true },
+    })
+
+    // Address scrambles back into place on hover
+    const email = q('[data-email-text]')[0]
+    const emailLink = email?.closest('a')
+    const onEnter = () =>
+      gsap.to(email, {
+        duration: 0.6,
+        scrambleText: { text: profile.email, chars: 'lowerCase', speed: 0.6, revealDelay: 0.1 },
+      })
+    emailLink?.addEventListener('pointerenter', onEnter)
+
+    q('[data-magnetic]').forEach((el) => magnetic(el, 0.2))
+
+    // Grid behind the section drifts upward as you scroll through it
+    gsap.to(q('[data-grid]'), {
+      yPercent: -12,
+      ease: 'none',
+      scrollTrigger: { trigger: scope.current, start: 'top bottom', end: 'bottom top', scrub: 0.8 },
+    })
+
+    // Link rows fan in
+    revealOnScroll(q('[data-social]'), q('[data-socials]')[0], { y: 36, stagger: 0.09 })
+
+    return () => {
+      emailLink?.removeEventListener('pointerenter', onEnter)
+      // gsap reverts styles but not text, so restore the address itself
+      if (email) email.textContent = profile.email
+    }
+  })
 
   return (
     <section
       id="contact"
-      ref={sectionRef}
-      className="py-28 px-[6%] bg-[#0C0507] text-white relative overflow-hidden"
+      ref={scope}
+      aria-labelledby="contact-title"
+      className="page-x relative overflow-hidden bg-cobalt py-28 text-white md:py-40"
     >
-      {/* Background Accents - Enhanced */}
-      <div className="absolute top-[-150px] right-[-150px] w-[700px] h-[700px] rounded-full opacity-10 pointer-events-none"
-        style={{ 
-          background: 'radial-gradient(circle at 30% 20%, rgba(212,160,23,0.35) 0%, transparent 65%)' 
-        }} 
-      />
-      <div className="absolute bottom-[-100px] left-[-100px] w-[600px] h-[600px] rounded-full opacity-10 pointer-events-none"
-        style={{ 
-          background: 'radial-gradient(circle at 70% 80%, rgba(192,21,42,0.25) 0%, transparent 70%)' 
-        }} 
+      <div
+        data-grid
+        className="pointer-events-none absolute inset-0 opacity-[0.12]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+          maskImage: 'radial-gradient(ellipse at 80% 0%, black, transparent 70%)',
+          WebkitMaskImage: 'radial-gradient(ellipse at 80% 0%, black, transparent 70%)',
+        }}
+        aria-hidden="true"
       />
 
-      <div className="max-w-3xl mx-auto text-center relative z-10">
-        
-        {/* Top Decorative Bar */}
-        <div className="reveal inline-flex items-center gap-3 text-xs font-bold tracking-[0.25em] uppercase text-[#D4A017] mb-5">
-          <span className="w-10 h-px bg-gradient-to-r from-transparent to-[#D4A017]" />
-          LET'S CONNECT
-          <span className="w-10 h-px bg-gradient-to-l from-transparent to-[#D4A017]" />
-        </div>
-
-        <h2 className="reveal font-playfair text-5xl md:text-6xl font-black tracking-tighter mb-6 leading-none">
-          Ready to build something<br />
-          <span className="gradient-text-red-gold">extraordinary</span> together?
+      <div className="relative mx-auto max-w-page">
+        <p className="eyebrow mb-5 flex items-center gap-3" data-reveal>
+          <span>04</span>
+          <span className="h-px w-8 bg-white/50" aria-hidden="true" />
+          {contact.eyebrow}
+        </p>
+        <h2
+          id="contact-title"
+          className="mb-6 max-w-4xl font-display font-bold leading-[1.02] tracking-[-0.03em] text-[clamp(2.25rem,6vw,4.5rem)]"
+        >
+          {contact.heading.join(' ')}
         </h2>
-
-        <p className="reveal text-xl text-white/70 max-w-md mx-auto mb-12 leading-relaxed">
-          Whether you have a project in mind, want to collaborate, 
-          or just want to say hello — I'm always excited to hear from you.
+        <p className="mb-12 max-w-xl text-lg leading-relaxed" data-reveal>
+          {contact.intro}
         </p>
 
-        {/* Gold Divider */}
-        <div className="reveal flex items-center gap-6 max-w-xs mx-auto mb-14">
-          <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#D4A017]" />
-          <span className="text-2xl text-[#D4A017]">✦</span>
-          <span className="flex-1 h-px bg-gradient-to-l from-transparent to-[#D4A017]" />
-        </div>
-
-        {/* Contact Cards - Improved */}
-        <div className="reveal grid grid-cols-1 sm:grid-cols-3 gap-6 mb-16">
-          {contacts.map((c, index) => (
-            <a
-              key={index}
-              href={c.href}
-              target={c.title !== 'Email' ? '_blank' : undefined}
-              rel="noreferrer"
-              className="group block bg-[#1A1010] border border-white/10 rounded-3xl p-8 transition-all duration-300 hover:border-[#D4A017] hover:-translate-y-3 hover:shadow-2xl hover:shadow-[#D4A017]/20 active:scale-[0.98]"
-            >
-              <div className="text-5xl mb-6 transition-all duration-300 group-hover:scale-125 group-hover:rotate-6">
-                {c.icon}
-              </div>
-              
-              <h4 className="text-2xl font-semibold mb-1 text-white tracking-tight">
-                {c.title}
-              </h4>
-              
-              <p className="text-[#D4A017] font-medium mb-3 text-sm tracking-widest">
-                {c.value}
-              </p>
-              
-              <p className="text-white/60 text-sm leading-relaxed">
-                {c.desc}
-              </p>
-            </a>
-          ))}
-        </div>
-
-        {/* Big CTA Button - Enhanced */}
-        <div className="reveal">
+        <div data-email className="mb-16" data-reveal>
           <a
-            href="mailto:faraz@email.com"
-            className="btn-shimmer group relative inline-flex items-center gap-4 px-14 py-7 text-lg font-semibold rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 active:scale-95 shadow-xl"
-            style={{
-              background: 'linear-gradient(135deg, #C0152A, #8B0F1E)',
-              boxShadow: '0 15px 50px rgba(192, 21, 42, 0.45)',
-            }}
+            href={links.email}
+            data-magnetic
+            className="group inline-flex max-w-full flex-col font-display font-semibold tracking-tight text-white no-underline"
           >
-            <span>Send me a message</span>
-            <span className="text-3xl group-hover:rotate-45 transition-transform duration-300">↗</span>
+            <span className="inline-flex items-center gap-3 text-[clamp(1.15rem,3.6vw,2.5rem)]">
+              <span data-email-text className="break-all">{profile.email}</span>
+              <span className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true">↗</span>
+            </span>
+            <svg className="mt-1 h-2 w-full" viewBox="0 0 600 8" preserveAspectRatio="none" aria-hidden="true">
+              <path data-underline d="M2 5 Q 150 1, 300 5 T 598 4" fill="none" stroke="#FFD23F" strokeWidth="3" strokeLinecap="round" />
+            </svg>
           </a>
         </div>
 
-        <p className="reveal mt-10 text-white/40 text-sm tracking-wide">
-          I usually reply within 24 hours
-        </p>
+        <ul data-socials className="grid list-none border-t border-white/30 sm:grid-cols-2 lg:grid-cols-4">
+          {socials.map((s) => {
+            const external = s.label !== 'Email'
+            return (
+              <li
+                key={s.label}
+                data-social
+                className="border-b border-white/30 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0"
+              >
+                <a
+                  href={s.href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noreferrer' : undefined}
+                  className="group flex h-full items-start justify-between gap-4 py-6 text-white no-underline sm:px-6 lg:first:pl-0"
+                >
+                  <span className="min-w-0">
+                    <span className="mb-1 block font-display text-xl font-semibold">{s.label}</span>
+                    <span className="block break-all font-mono text-[13px]">{s.display}</span>
+                  </span>
+                  <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+
+        {contact.responseNote && <p className="mt-10 font-mono text-sm" data-reveal>{contact.responseNote}</p>}
       </div>
     </section>
   )

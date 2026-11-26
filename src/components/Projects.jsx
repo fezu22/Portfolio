@@ -1,156 +1,150 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { projects } from '../data/projects'
+import { asset } from '../lib/asset'
+import { ScrollTrigger, gsap, revealOnScroll, splitReveal, tilt, useGsap } from '../lib/motion'
+import SectionHeading from './SectionHeading'
 
-const gridProjects = [
-  {
-    thumb: '/projects/devscan-ai.jpg',
-    name: 'DevScan AI — Code Security Scanner',
-    desc: 'An AI-powered code security and quality scanner with GitHub integration, real-time vulnerability detection, holographic 3D visualization, and an intelligent dashboard for deep code analysis.',
-    stack: ['React', 'Node.js', 'OpenAI', 'GitHub API', 'Tailwind'],
-    live: '#',
-    github: '#',
-  },
-  {
-    thumb: '/projects/monkey-vpn.png',
-    name: 'Monkey VPN',
-    desc: 'Secure, fast VPN app with military-grade encryption, global servers, no-logs policy, and a kill switch. Available on mobile & web.',
-    stack: ['React Native', 'Node.js', 'Firebase'],
-    live: '#',
-    github: '#',
-  },
-  {
-    thumb: '/projects/fixerhub.png',
-    name: 'FixerHub',
-    desc: 'One platform for rides, deliveries, and home services with live tracking, fast booking, and trusted provider listings.',
-    stack: ['React', 'MongoDB', 'Node.js', 'Maps API'],
-    live: '#',
-    github: '#',
-  },
-  {
-    thumb: '/projects/hunger-hub.png',
-    name: 'Hunger Hub',
-    desc: 'Food delivery platform connecting restaurants and customers with real-time tracking, live menu browsing, and fast ordering.',
-    stack: ['Next.js', 'Firebase', 'Tailwind', 'Stripe'],
-    live: '#',
-    github: '#',
-  },
-]
+function ProjectImage({ src, title }) {
+  const [missing, setMissing] = useState(!src)
 
-export default function Projects() {
-  const sectionRef = useRef(null)
-  const [flipped, setFlipped] = useState({})
-
-  const toggleFlip = (projectName) => {
-    setFlipped((prev) => ({
-      ...prev,
-      [projectName]: !prev[projectName],
-    }))
+  if (missing) {
+    return (
+      <div className="ruled flex h-full w-full items-center justify-center bg-paper" role="img" aria-label={`${title} — screenshot coming soon`}>
+        <span className="eyebrow rounded-full border border-ink/15 bg-card px-3 py-1.5 text-muted">Screenshot coming soon</span>
+      </div>
+    )
   }
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.querySelectorAll('.reveal').forEach((el, i) => {
-              setTimeout(() => el.classList.add('visible'), i * 120)
-            })
-          }
-        }),
-      { threshold: 0.05 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+  return (
+    <img
+      src={asset(src)}
+      alt={`Screenshot of ${title}`}
+      loading="lazy"
+      decoding="async"
+      onError={() => setMissing(true)}
+      data-shot
+      className="h-[115%] w-full object-cover object-top"
+    />
+  )
+}
+
+export default function Projects() {
+  const scope = useRef(null)
+
+  useGsap(scope, (reduced) => {
+    if (reduced) return
+    const q = gsap.utils.selector(scope)
+
+    revealOnScroll(q('[data-reveal]'), scope.current, { y: 20 })
+    splitReveal(q('#projects-title')[0], { stagger: 0.05 })
+
+    // Cards rise and rotate into place in batches
+    const cards = q('[data-card]')
+    gsap.set(cards, { autoAlpha: 0, y: 60, rotateX: -12, transformPerspective: 1000, transformOrigin: 'center top' })
+    ScrollTrigger.batch(cards, {
+      start: 'top 90%',
+      once: true,
+      onEnter: (batch) =>
+        gsap.to(batch, { autoAlpha: 1, y: 0, rotateX: 0, duration: 1, stagger: 0.12, overwrite: true }),
+    })
+
+    // Each screenshot drifts inside its frame as the card passes
+    q('[data-shot]').forEach((img) => {
+      gsap.fromTo(
+        img,
+        { yPercent: -12 },
+        {
+          yPercent: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: img.closest('[data-card]'), start: 'top bottom', end: 'bottom top', scrub: 0.5 },
+        },
+      )
+    })
+
+    if (window.matchMedia('(pointer: fine)').matches) {
+      cards.forEach((card) => tilt(card, { max: 6 }))
+    }
+
+    // The whole grid leans with scroll speed
+    const grid = q('[data-grid]')[0]
+    ScrollTrigger.create({
+      trigger: grid,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: (self) => {
+        const v = gsap.utils.clamp(-6, 6, self.getVelocity() / 300)
+        gsap.to(grid, { skewY: v * 0.12, duration: 0.5, overwrite: 'auto' })
+      },
+    })
+  })
 
   return (
-    <section id="projects" ref={sectionRef} className="py-24 px-[6%] bg-[#0C0507]">
-      {/* Heading */}
-      <div className="reveal text-center mb-14">
-        <div className="inline-flex items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase text-[#D4A017] mb-3 justify-center">
-          <span className="w-8 h-0.5 bg-gradient-to-r from-[#C0152A] to-[#D4A017]" />
-          My Work
-          <span className="w-8 h-0.5 bg-gradient-to-r from-[#D4A017] to-[#C0152A]" />
+    <section id="projects" ref={scope} aria-labelledby="projects-title" className="page-x border-t border-ink/10 bg-paper py-28 md:py-40">
+      <div className="mx-auto max-w-page">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeading id="projects-title" index="02" eyebrow="Selected work" lines={['Things I have built', 'and shipped.']} className="!mb-0" />
+          <p className="max-w-sm text-muted md:pb-2" data-reveal>
+            Business systems first — the work I'm hired for most — then products and experiments.
+          </p>
         </div>
-        <h2 className="font-playfair text-4xl md:text-5xl font-black tracking-tight">
-          Featured <em className="not-italic gradient-text-red-gold">Projects</em>
-        </h2>
-      </div>
 
-      <div className="w-full mx-auto">
-        {/* Grid */}
-        <div className="grid grid-cols-4 gap-3">
-          {gridProjects.map((p) => (
-            <div
-              key={p.name}
-              className="reveal relative overflow-hidden bg-white rounded-2xl border border-[#FFD6DF] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-[#C0152A]/08 hover:border-[#D4A017]/40 h-96 cursor-pointer"
-              style={{
-                perspective: '1000px',
-              }}
-              onClick={() => toggleFlip(p.name)}
+        <ul data-grid className="mt-14 grid list-none grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 md:mt-16">
+          {projects.map((p, i) => (
+            <li
+              key={p.title}
+              data-card
+              className="flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card transition-[border-color,box-shadow] duration-300 hover:border-ink/30 hover:shadow-[0_20px_50px_-24px_rgba(17,19,24,0.35)]"
             >
-              {/* Flip Container */}
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  position: 'relative',
-                  transformStyle: 'preserve-3d',
-                  transform: flipped[p.name] ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                  transition: 'transform 0.6s',
-                }}
-              >
-                {/* Front - Thumbnail */}
-                <div
-                  style={{
-                    backfaceVisibility: 'hidden',
-                    width: '100%',
-                    height: '100%',
-                  }}
-                >
-                  <img
-                    src={p.thumb}
-                    alt={p.name}
-                    className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
-                    style={{
-                      imageRendering: 'high-quality',
-                      WebkitOptimizeContrast: true,
-                    }}
-                  />
+              {/* Browser-chrome frame around the screenshot */}
+              <div className="border-b border-ink/10">
+                <div className="flex items-center gap-1.5 bg-paper px-4 py-2.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
                 </div>
-
-                {/* Back - Details */}
-                <div
-                  style={{
-                    backfaceVisibility: 'hidden',
-                    transform: 'rotateY(180deg)',
-                    width: '100%',
-                    height: '100%',
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                  }}
-                  className="p-6 flex flex-col justify-between bg-white"
-                >
-                  <div>
-                    <h3 className="font-playfair text-xl font-bold text-[#1A1010] mb-2">{p.name}</h3>
-                    <p className="text-sm text-[#7A6060] leading-relaxed mb-4">{p.desc}</p>
-                    <div className="flex flex-nowrap gap-1.5 mb-4 overflow-x-auto">
-                      {p.stack.map((t) => (
-                        <span key={t} className="text-xs px-2.5 py-1 bg-[#FFF0F3] border border-[#FFD6DF] rounded-full text-[#7A6060] whitespace-nowrap">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex gap-4">
-                    <a href={p.live} className="text-xs font-bold text-[#C0152A] no-underline hover:underline">↗ Demo</a>
-                    <a href={p.github} className="text-xs font-bold text-[#D4A017] no-underline hover:underline">⌥ Code</a>
-                  </div>
+                <div className="aspect-[16/10] overflow-hidden">
+                  <ProjectImage src={p.image} title={p.title} />
                 </div>
               </div>
-            </div>
+
+              <div className="flex flex-1 flex-col p-6">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <span className="font-mono text-sm text-cobalt">{String(i + 1).padStart(2, '0')}</span>
+                  {(p.context || p.status) && (
+                    <span className="eyebrow text-right !text-[10px] text-muted">
+                      {[p.context, p.status].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </div>
+                <h3 className="mb-2 font-display text-[1.35rem] font-semibold leading-snug tracking-tight text-ink">{p.title}</h3>
+                <p className="mb-5 text-[15px] leading-relaxed text-muted">{p.summary}</p>
+
+                <ul className="mb-6 flex list-none flex-wrap gap-1.5" aria-label="Tech stack">
+                  {p.stack.map((t) => (
+                    <li key={t} className="rounded-md bg-paper px-2.5 py-1 font-mono text-xs text-ink">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+
+                {(p.live || p.code) && (
+                  <div className="mt-auto flex gap-5 border-t border-ink/10 pt-4">
+                    {p.live && (
+                      <a href={p.live} target="_blank" rel="noreferrer" className="text-sm font-semibold text-cobalt no-underline hover:underline">
+                        Live demo ↗
+                      </a>
+                    )}
+                    {p.code && (
+                      <a href={p.code} target="_blank" rel="noreferrer" className="text-sm font-semibold text-ink no-underline hover:underline">
+                        Source code ↗
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )
