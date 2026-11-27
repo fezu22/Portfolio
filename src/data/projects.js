@@ -53,7 +53,7 @@ export const projects = [
     stack: ['n8n', 'React', 'Node.js', 'Google Places API'],
     image: 'projects/leadscout.png',
     live: null,
-    code: 'https://github.com/fezu22/Leads-Genrator',
+    code: null,
     status: null,
   },
   {
@@ -63,7 +63,7 @@ export const projects = [
     stack: ['React', 'Express', 'Firebase', 'Three.js'],
     image: 'projects/devscan-ai.jpg',
     live: null,
-    code: 'https://github.com/fezu22/Devscan-ai',
+    code: null,
     status: null,
   },
   {
@@ -72,8 +72,8 @@ export const projects = [
       'A gamified VPN app with a jungle theme: animated mascot, server territories, speed tests, kill switch and multi-hop. Web app, React Native app and Go backend.',
     stack: ['React', 'React Native', 'Go'],
     image: 'projects/monkey-vpn.png',
-    live: 'https://fezu22.github.io/monkey-vpn/',
-    code: 'https://github.com/fezu22/monkey-vpn',
+    live: null,
+    code: null,
     status: null,
   },
 ]

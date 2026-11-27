@@ -6,7 +6,7 @@ export const profile = {
   role: 'Web & Mobile App Developer',
   location: 'Mingora, Pakistan',
   email: 'muhammadfarazkhalil94@gmail.com',
-  yearsExperience: 6,
+  yearsExperience: 5,
   projectsDelivered: 120,
 }
 

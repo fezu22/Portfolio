@@ -9,8 +9,20 @@ function ProjectImage({ src, title }) {
 
   if (missing) {
     return (
-      <div className="ruled flex h-full w-full items-center justify-center bg-paper" role="img" aria-label={`${title} — screenshot coming soon`}>
-        <span className="eyebrow rounded-full border border-ink/15 bg-card px-3 py-1.5 text-muted">Screenshot coming soon</span>
+      <div
+        className="ruled relative flex h-full w-full flex-col items-center justify-center gap-3 bg-paper"
+        role="img"
+        aria-label={`${title} — screenshots upload soon`}
+      >
+        <span className="grid h-11 w-11 place-items-center rounded-full bg-cobalt/10 text-cobalt" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <circle cx="8.5" cy="9.5" r="1.6" />
+            <path d="M3.5 16.5 9 11.5l3.5 3 2.5-2 5.5 4.5" />
+          </svg>
+        </span>
+        <span className="font-display text-base font-semibold tracking-tight text-ink">Upload soon</span>
+        <span className="eyebrow !text-[10px] text-muted">Screenshots on the way</span>
       </div>
     )
   }
