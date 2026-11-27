@@ -102,7 +102,7 @@ export default function Contact() {
           </a>
         </div>
 
-        <ul data-socials className="grid list-none border-t border-white/30 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-socials className="grid list-none border-t border-white/30 sm:grid-cols-2 lg:grid-cols-3">
           {socials.map((s) => {
             const external = s.label !== 'Email'
             return (

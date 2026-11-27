@@ -56,11 +56,13 @@ export default function Navbar() {
       }`}
     >
       <div className="page-x mx-auto flex h-16 max-w-page items-center justify-between">
-        <a href="#home" data-nav className="flex items-center gap-2.5 no-underline" aria-label={`${profile.name}, back to top`}>
-          <span className="grid h-8 w-8 place-items-center rounded-md bg-ink font-display text-sm font-bold text-marker">
-            F
-          </span>
-          <span className="font-display text-[15px] font-semibold tracking-tight text-ink">Faraz Khalil</span>
+        <a
+          href="#home"
+          data-nav
+          className="font-display text-xl font-bold tracking-tight text-ink no-underline"
+          aria-label={`${profile.name}, back to top`}
+        >
+          {profile.initials}
         </a>
 
         <ul data-nav className="hidden items-center gap-8 md:flex list-none">

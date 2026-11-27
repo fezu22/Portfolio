@@ -24,7 +24,7 @@ export const domains = [
 
 export const about = {
   eyebrow: 'About',
-  heading: ['Six years of shipping', 'software businesses run on.'],
+  heading: ['Five years of shipping', 'software businesses run on.'],
   facts: [
     { label: 'Experience', value: `${profile.yearsExperience}+ years` },
     { label: 'Projects delivered', value: `${profile.projectsDelivered}+` },
@@ -32,7 +32,7 @@ export const about = {
     { label: 'Works with', value: 'Clients worldwide' },
   ],
   paragraphs: [
-    `I'm ${profile.name}, a web and mobile app developer. Over ${profile.yearsExperience}+ years I've delivered ${profile.projectsDelivered}+ client projects outside Upwork — some on my own, some as part of a team.`,
+    `I'm ${profile.name}, a web and mobile app developer. Over ${profile.yearsExperience}+ years I've delivered ${profile.projectsDelivered}+ client projects — some on my own, some as part of a team.`,
     'I handle the whole job: planning, design, frontend, backend, testing and deployment.',
     "My strongest work is business management systems — inventory, sales and invoices, customer accounts, staff roles and reports. I also build e-commerce stores and iOS and Android apps.",
   ],
