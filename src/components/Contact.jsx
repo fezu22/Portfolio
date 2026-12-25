@@ -72,7 +72,7 @@ export default function Contact() {
 
       <div className="relative mx-auto max-w-page">
         <p className="eyebrow mb-5 flex items-center gap-3" data-reveal>
-          <span>04</span>
+          <span>05</span>
           <span className="h-px w-8 bg-white/50" aria-hidden="true" />
           {contact.eyebrow}
         </p>

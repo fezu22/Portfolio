@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { links, profile } from '../data/profile'
 import { INTRO_SECONDS, ScrollTrigger, gsap, introPlays, magnetic, useGsap } from '../lib/motion'
 
-const navLinks = ['About', 'Projects', 'Skills', 'Contact']
+const navLinks = ['About', 'Experience', 'Projects', 'Skills', 'Contact']
 
 export default function Navbar() {
   const scope = useRef(null)

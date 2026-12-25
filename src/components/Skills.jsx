@@ -240,7 +240,7 @@ export default function Skills() {
     <section id="skills" ref={scope} aria-labelledby="skills-title" className="page-x bg-ink py-28 text-paper md:py-40">
       <div className="mx-auto max-w-page">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading dark id="skills-title" index="03" eyebrow="Tech stack" lines={['What I build with.']} className="!mb-0" />
+          <SectionHeading dark id="skills-title" index="04" eyebrow="Tech stack" lines={['What I build with.']} className="!mb-0" />
           {showCanvas && (
             <p className="eyebrow text-muted-dark md:pb-3" data-reveal>Hover a node to see its connections</p>
           )}

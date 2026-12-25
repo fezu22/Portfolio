@@ -94,7 +94,7 @@ export default function Projects() {
     <section id="projects" ref={scope} aria-labelledby="projects-title" className="page-x border-t border-ink/10 bg-paper py-28 md:py-40">
       <div className="mx-auto max-w-page">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading id="projects-title" index="02" eyebrow="Selected work" lines={['Things I have built', 'and shipped.']} className="!mb-0" />
+          <SectionHeading id="projects-title" index="03" eyebrow="Selected work" lines={['Things I have built', 'and shipped.']} className="!mb-0" />
           <p className="max-w-sm text-muted md:pb-2" data-reveal>
             Business systems first — the work I'm hired for most — then products and experiments.
           </p>

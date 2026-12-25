@@ -34,6 +34,7 @@ All copy lives in `src/data/` — you should not need to touch JSX to change tex
 | --- | --- |
 | `src/data/profile.js` | Name, email, social links, headline numbers |
 | `src/data/content.js` | Hero, About and Contact copy |
+| `src/data/experience.js` | Work history |
 | `src/data/projects.js` | Project cards (order, text, stack, image, links) |
 | `src/data/skills.js` | Skill groups and the constellation layout |
 
