@@ -13,7 +13,8 @@ const dist = join(root, 'dist')
 const indexFile = join(root, '.git', 'gh-pages-index')
 
 const git = (args, opts = {}) =>
-  execFileSync('git', args, { cwd: root, encoding: 'utf8', ...opts }).trim()
+  // stdio: 'inherit' makes execFileSync return null
+  (execFileSync('git', args, { cwd: root, encoding: 'utf8', ...opts }) ?? '').trim()
 
 if (!existsSync(join(dist, 'index.html'))) {
   console.error('dist/index.html is missing — run `npm run build` first.')
